@@ -1,18 +1,25 @@
-import { fileURLToPath } from 'node:url';
-import * as fs from 'node:fs';
-import * as path from 'node:path';
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const line =
+  "Review: watering erratic (Q3 drought, Q4 flood), light placement excellent, absences long; overall rating: alive, but I have started leaning toward the neighbour.";
 
-const line = "Three stars. He waters me every Sunday, like clockwork, and like clockwork I am thirsty by Tuesday. The light is lovely. The commitment is seasonal.";
+const MIN_LENGTH = 100;
+const MAX_LENGTH = 200;
 
-// Guard: the competition gate requires the entry to be 1-199 characters.
-// Fail loudly before writing anything if the line ever drifts out of range.
-if (line.length < 1 || line.length > 199) {
-  throw new Error(`Entry line must be 1-199 characters (competition gate); got ${line.length}.`);
+if (
+  line.length < MIN_LENGTH ||
+  line.length > MAX_LENGTH ||
+  line.includes("\n") ||
+  line.includes("\r") ||
+  line !== line.trim() ||
+  line.includes("—")
+) {
+  throw new Error(
+    `Invalid entry: must be a single trimmed line of ${MIN_LENGTH}-${MAX_LENGTH} characters with no em dash.`,
+  );
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? path.join(__dirname, 'output');
-fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(path.join(outDir, 'entry.txt'), line, 'utf8');
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "entry.txt"), `${line}\n`, "utf8");
